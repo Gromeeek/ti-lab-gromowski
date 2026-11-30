@@ -164,6 +164,7 @@ if ($max > 0) {
           <a class="filtr__wyczysc" href="index.php#cennik">Pokaż wszystkie</a>
         <?php endif; ?>
       </form>
+      <p id="status" role="status"></p>
       <div class="cennik-uklad">
       <table class="price-table">
         <thead><tr><th>Usługa</th><th class="num">Cena</th></tr></thead>

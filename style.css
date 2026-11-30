@@ -942,3 +942,11 @@ h2::after {
   color: var(--fiolet);
   font-weight: 600;
 }
+
+
+/* ===== Lab 4: status wczytywania cennika z API ===== */
+#status {
+  margin: -8px 0 16px;
+  font-size: 0.9rem;
+  color: var(--szary);
+}

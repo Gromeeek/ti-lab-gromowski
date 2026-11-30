@@ -150,3 +150,56 @@ if (!bezAnimacji) {
     obserwator.observe(sekcja);
   });
 }
+
+// ===== Lab 4: cennik z API (fetch) =====
+// Działa tylko w index.php, bo tylko tam jest <p id="status">.
+// Na GitHub Pages (index.html) nie ma PHP, więc ten kod się nie uruchamia.
+const statusInfo = document.querySelector('#status');
+const cialoTabeli = document.querySelector('.price-table tbody');
+
+// Rysuje wiersze tabeli z tablicy usług
+function pokazTabele(uslugi) {
+  cialoTabeli.replaceChildren();   // usuń stare wiersze
+
+  if (uslugi.length === 0) {
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = 2;
+    td.textContent = 'Brak usług w tej cenie.';
+    tr.append(td);
+    cialoTabeli.append(tr);
+    return;
+  }
+
+  uslugi.forEach(function (usluga) {
+    const tr = document.createElement('tr');
+
+    const nazwa = document.createElement('td');
+    nazwa.textContent = usluga.nazwa;          // textContent, nie innerHTML: ochrona przed XSS
+
+    const cena = document.createElement('td');
+    cena.className = 'num';
+    cena.textContent = usluga.cena + ' zł';
+
+    tr.append(nazwa, cena);
+    cialoTabeli.append(tr);
+  });
+}
+
+// Pobiera usługi z api.php i rysuje tabelę
+async function wczytajUslugi() {
+  statusInfo.textContent = 'Wczytuję cennik…';
+  try {
+    const odpowiedz = await fetch('api.php');                          // 1. wyślij i poczekaj
+    if (!odpowiedz.ok) throw new Error('HTTP ' + odpowiedz.status);    // 2. ok = kody 200–299
+    const uslugi = await odpowiedz.json();                             // 3. JSON → tablica
+    pokazTabele(uslugi);                                               // 4. narysuj
+    statusInfo.textContent = 'Cennik na żywo z API · usług: ' + uslugi.length;
+  } catch (blad) {
+    statusInfo.textContent = 'Nie udało się wczytać cennika.';
+  }
+}
+
+if (statusInfo) {
+  wczytajUslugi();
+}
