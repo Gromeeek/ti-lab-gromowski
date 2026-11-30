@@ -54,6 +54,7 @@ $ok = $komunikaty[$_GET['ok'] ?? ''] ?? '';
   <title>Panel – Szprycha</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <script src="admin.js" defer></script>
 </head>
 <body class="bg-light">
   <nav class="navbar navbar-dark bg-dark mb-4">
@@ -68,6 +69,7 @@ $ok = $komunikaty[$_GET['ok'] ?? ''] ?? '';
   </nav>
 
   <main class="container">
+    <div id="komunikat"></div>
     <?php if ($ok): ?>
       <div class="alert alert-success"><?= htmlspecialchars($ok) ?></div>
     <?php endif; ?>
@@ -79,10 +81,10 @@ $ok = $komunikaty[$_GET['ok'] ?? ''] ?? '';
       <div class="col-lg-8">
         <div class="card">
           <div class="card-body">
-            <h1 class="h4 card-title">Usługi (<?= count($uslugi) ?>)</h1>
+            <h1 class="h4 card-title">Usługi (<span id="licznik-uslug"><?= count($uslugi) ?></span>)</h1>
             <table class="table table-striped align-middle mb-0">
               <thead><tr><th>Usługa</th><th class="text-end">Cena</th><th></th></tr></thead>
-              <tbody>
+              <tbody id="lista-uslug">
               <?php foreach ($uslugi as $usluga): ?>
                 <tr>
                   <td><?= htmlspecialchars($usluga['nazwa']) ?></td>
@@ -123,7 +125,7 @@ $ok = $komunikaty[$_GET['ok'] ?? ''] ?? '';
         <div class="card">
           <div class="card-body">
             <h2 class="h4 card-title">Dodaj usługę</h2>
-            <form method="post">
+            <form method="post" id="form-dodaj">
               <?= csrf_pole() ?>
               <input type="hidden" name="akcja" value="dodaj">
               <div class="mb-3">
