@@ -186,20 +186,86 @@ function pokazTabele(uslugi) {
   });
 }
 
-// Pobiera usługi z api.php i rysuje tabelę
-async function wczytajUslugi() {
+// Rysuje wykres popularności w <svg id="wykres">
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const wykres = document.querySelector('#wykres');
+
+function rysujWykres(uslugi) {
+  wykres.replaceChildren();
+
+  // kopia posortowana od najpopularniejszej (oryginał zostaje posortowany po cenie)
+  const posortowane = [...uslugi].sort(function (a, b) {
+    return b.popularnosc - a.popularnosc;
+  });
+  const najwieksza = Math.max(1, ...posortowane.map(u => u.popularnosc));   // 1, żeby nie dzielić przez 0
+
+  wykres.setAttribute('viewBox', '0 0 460 ' + Math.max(posortowane.length * 40, 40));
+
+  posortowane.forEach(function (usluga, i) {
+    const y = i * 40;
+    const dlugosc = usluga.popularnosc / najwieksza * 220;
+
+    const nazwa = document.createElementNS(SVG_NS, 'text');   // NS: SVG ma własną przestrzeń nazw
+    nazwa.setAttribute('x', 0);
+    nazwa.setAttribute('y', y + 19);
+    // długie nazwy skracamy, żeby nie wchodziły na pasek
+    nazwa.textContent = usluga.nazwa.length > 22 ? usluga.nazwa.slice(0, 21) + '…' : usluga.nazwa;
+
+    const pasek = document.createElementNS(SVG_NS, 'rect');
+    pasek.setAttribute('x', 180);
+    pasek.setAttribute('y', y);
+    pasek.setAttribute('width', dlugosc);
+    pasek.setAttribute('height', 28);
+    pasek.setAttribute('rx', 4);
+    pasek.setAttribute('class', 'wykres__pasek');
+
+    const wartosc = document.createElementNS(SVG_NS, 'text');
+    wartosc.setAttribute('x', 180 + dlugosc + 8);
+    wartosc.setAttribute('y', y + 19);
+    wartosc.textContent = usluga.popularnosc;
+
+    wykres.append(nazwa, pasek, wartosc);
+  });
+}
+
+// Pobiera usługi z api.php (opcjonalnie z filtrem ceny) i rysuje tabelę oraz wykres
+async function wczytajUslugi(max = '') {
+  const adres = max === ''
+    ? 'api.php'
+    : 'api.php?max=' + encodeURIComponent(max);
+
   statusInfo.textContent = 'Wczytuję cennik…';
   try {
-    const odpowiedz = await fetch('api.php');                          // 1. wyślij i poczekaj
+    const odpowiedz = await fetch(adres);                              // 1. wyślij i poczekaj
     if (!odpowiedz.ok) throw new Error('HTTP ' + odpowiedz.status);    // 2. ok = kody 200–299
     const uslugi = await odpowiedz.json();                             // 3. JSON → tablica
     pokazTabele(uslugi);                                               // 4. narysuj
+    rysujWykres(uslugi);
     statusInfo.textContent = 'Cennik na żywo z API · usług: ' + uslugi.length;
   } catch (blad) {
     statusInfo.textContent = 'Nie udało się wczytać cennika.';
   }
 }
 
+// Filtr na żywo z debounce: zapytanie dopiero po 300 ms bez pisania
+const poleMax = document.querySelector('#max');
+const formularzFiltra = document.querySelector('.filtr');
+let opoznienie;
+
 if (statusInfo) {
-  wczytajUslugi();
+  poleMax.addEventListener('input', function () {
+    clearTimeout(opoznienie);                       // kasujemy poprzednie odliczanie
+    opoznienie = setTimeout(function () {
+      wczytajUslugi(poleMax.value.trim());          // np. api.php?max=350
+    }, 300);
+  });
+
+  // "Filtruj" i Enter też działają bez przeładowania strony
+  formularzFiltra.addEventListener('submit', function (zdarzenie) {
+    zdarzenie.preventDefault();
+    clearTimeout(opoznienie);
+    wczytajUslugi(poleMax.value.trim());
+  });
+
+  wczytajUslugi(poleMax.value.trim());
 }

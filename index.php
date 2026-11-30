@@ -166,6 +166,7 @@ if ($max > 0) {
       </form>
       <p id="status" role="status"></p>
       <div class="cennik-uklad">
+      <div class="cennik-lewa">
       <table class="price-table">
         <thead><tr><th>Usługa</th><th class="num">Cena</th></tr></thead>
         <tbody>
@@ -180,6 +181,12 @@ if ($max > 0) {
         <?php endif; ?>
         </tbody>
       </table>
+
+      <figure class="wykres-karta">
+        <figcaption>Najczęściej wybierane</figcaption>
+        <svg id="wykres" role="img" aria-label="Wykres popularności usług"></svg>
+      </figure>
+      </div>
 
         <aside class="boczne">
           <div class="boks">
